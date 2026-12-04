@@ -43,8 +43,10 @@
 | 技術 | 用途 |
 |------|------|
 | Docker / Docker Compose | ローカル開発環境 |
-| Railway | バックエンドホスティング |
-| Vercel | フロントエンドホスティング |
+| AWS EC2 (t2.micro) | アプリサーバー（本番） |
+| AWS RDS PostgreSQL 16 (db.t3.micro) | データベース（本番） |
+| Nginx | リバースプロキシ・静的ファイル配信 |
+| Terraform | インフラ IaC（AWS リソース管理） |
 
 ### 開発ツール
 
@@ -62,12 +64,15 @@
 
 ```
 [ブラウザ]
-    ↓ HTTPS
-[React SPA]  ──→  [Spring Boot REST API]  ──→  [PostgreSQL]
-(Vite / Vercel)   (Java 25 / Railway)
-                          ↑
-                   Spring Security + JWT
+    ↓ HTTP (port 80)
+[Nginx on EC2]
+    ├─ /api/* → [Spring Boot (port 8080)]  ──→  [RDS PostgreSQL 16]
+    │                    ↑                       (private subnet)
+    │           Spring Security + JWT
+    └─ /      → [React SPA (dist/)]
 ```
+
+詳細なインフラ構成は [infrastructure.md](infrastructure.md) を参照。
 
 ---
 
@@ -83,7 +88,8 @@
 | Spring Security + JWT | Spring Boot 標準の認証基盤。ステートレス API 認証 |
 | Flyway | Spring Boot と統合しやすい DB マイグレーションツール |
 | Docker Compose | Java + PostgreSQL のローカル環境を一括管理 |
-| Railway | Java アプリのデプロイに対応。PostgreSQL プラグインも提供 |
+| AWS EC2 + RDS | 本番環境。EC2 に Spring Boot + React、RDS に PostgreSQL を配置 |
+| Terraform | AWS リソースをコードで管理。再現性の高いインフラ構築が可能 |
 
 ---
 
@@ -100,4 +106,4 @@
 
 ---
 
-最終更新：2026-11-24
+最終更新：2026-12-04

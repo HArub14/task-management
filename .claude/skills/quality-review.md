@@ -70,8 +70,46 @@ Spring Boot + React プロジェクトの品質レビュー時に参照してく
 
 ---
 
+## Terraform（インフラ IaC）
+
+### 1. フォーマット
+- [ ] `terraform fmt -check -recursive` がエラー 0 件で通るか
+- [ ] `.tf` ファイルのインデントが 2 スペースになっているか
+
+### 2. 構文バリデーション
+- [ ] `terraform validate` がエラーなしで通るか
+- [ ] 未使用の変数（`variable` ブロック）が存在しないか
+- [ ] 参照している `resource` / `data` がすべて定義されているか
+
+### 3. 機密情報の管理
+- [ ] `terraform.tfvars` が `.gitignore` に含まれているか
+- [ ] `terraform.tfvars.example` にプレースホルダー値のみが記載されているか（実値なし）
+- [ ] `sensitive = true` が機密変数（パスワード等）に付いているか
+
+### 4. 変数・出力の定義
+- [ ] すべての `variable` ブロックに `description` があるか
+- [ ] `sensitive` な変数（パスワード等）に `sensitive = true` が付いているか
+- [ ] `output` ブロックに `description` があるか
+- [ ] 機密値を出力する `output` に `sensitive = true` が付いているか
+
+### 5. セキュリティ
+- [ ] セキュリティグループの ingress に `0.0.0.0/0` が使われていないか（制限された CIDR のみ許可）
+- [ ] RDS が `publicly_accessible = false` になっているか
+- [ ] EC2 の `associate_public_ip_address` が不必要に `true` になっていないか（EIP を使う場合は false 推奨）
+
+### 6. ステート管理
+- [ ] `terraform.tfstate` および `terraform.tfstate.backup` が `.gitignore` に含まれているか
+- [ ] `.terraform/` ディレクトリが `.gitignore` に含まれているか
+
+### 7. リソース命名
+- [ ] リソース名がプロジェクト名 (`var.project_name`) を使って統一されているか
+- [ ] タグ（`tags`）に `Name` と `Project` が付いているか
+
+---
+
 ## 参照情報
 
 このチェックリストは Issue #15（chore: Lint導入・コード品質修正・ドキュメント更新）の対応内容をもとに作成しました。
+Terraform セクションは Issue #24（docs: インフラ構成をドキュメントに追記）で追加しました。
 
-更新日：2026-11-27
+更新日：2026-12-04

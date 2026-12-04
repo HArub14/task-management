@@ -85,19 +85,33 @@
 
 ## アーキテクチャ
 
+### 本番環境（AWS）
+
 ```
 [ブラウザ]
-    │ HTTPS
+    │ HTTP (port 80)
     ▼
-[React SPA]  ──────────→  [Spring Boot REST API]  ──→  [PostgreSQL]
-(Vite / Vercel)           (Java 25 / Railway)
-                                    │
-                           Spring Security + JWT
+[Nginx] ─────────────────────────────────────
+    │                                        │
+    │ /api/*  (reverse proxy)                │ /  (static files)
+    ▼                                        ▼
+[Spring Boot]  ──────────────→  [React SPA (dist/)]
+(port 8080, systemd)             /opt/app/frontend/
+    │
+    │ JDBC (port 5432, private subnet)
+    ▼
+[RDS PostgreSQL 16]
+(db.t3.micro, Multi-AZ 対応サブネット)
 ```
 
-- フロント: Vercel にホスティング（SPA）
-- バックエンド: Railway にホスティング
-- DB: Railway PostgreSQL プラグイン（本番）/ Docker Compose（ローカル）
+すべて AWS ap-northeast-1（東京）リージョンの EC2 (t2.micro) 上で稼働。  
+詳細: [docs/infrastructure.md](docs/infrastructure.md)
+
+### ローカル開発環境
+
+```
+[ブラウザ]  →  [React SPA (Vite :5173)]  →  [Spring Boot (:8080)]  →  [PostgreSQL (Docker :5432)]
+```
 
 ---
 
@@ -162,6 +176,15 @@ Task-management/
 │   │   └── main.tsx
 │   ├── package.json
 │   └── vite.config.ts
+├── terraform/                # AWS インフラ定義（IaC）
+│   ├── main.tf               # プロバイダー設定
+│   ├── variables.tf          # 変数定義
+│   ├── vpc.tf                # VPC・サブネット
+│   ├── security_groups.tf    # セキュリティグループ
+│   ├── ec2.tf                # EC2 インスタンス
+│   ├── rds.tf                # RDS PostgreSQL
+│   ├── outputs.tf            # 出力値
+│   └── terraform.tfvars.example  # 変数テンプレート
 ├── docs/                     # 要件定義・設計ドキュメント
 ├── docker-compose.yml        # ローカル PostgreSQL
 └── README.md
@@ -178,6 +201,7 @@ Task-management/
 | [docs/screen-design.md](docs/screen-design.md) | 画面一覧・操作フロー・画面要件 |
 | [docs/database-design.md](docs/database-design.md) | ER 図・テーブル定義 |
 | [docs/tech-stack.md](docs/tech-stack.md) | 使用技術・バージョン・選定理由 |
+| [docs/infrastructure.md](docs/infrastructure.md) | AWS インフラ構成図・設定概要 |
 
 ---
 
@@ -191,4 +215,4 @@ Task-management/
 
 ---
 
-最終更新：2026-11-24
+最終更新：2026-12-04
