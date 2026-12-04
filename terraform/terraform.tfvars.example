@@ -1,0 +1,5 @@
+# このファイルをコピーして terraform.tfvars を作成し、実際の値を入力してください
+# terraform.tfvars は .gitignore に含まれているため Git にはコミットされません
+
+key_pair_name = "task-management-key"
+my_ip         = "あなたのIPアドレス/32"  # 例: "203.0.113.1/32"
